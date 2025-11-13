@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickCart - Enhanced E-commerce Prototype</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Setup & Variables --- */
+        :root {
+            --primary: #4c76ff; /* Blue */
+            --secondary: #84cc16; /* Green (similar to the original site) */
+            --text-color: #374151;
+            --bg-light: #f9fafb;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-color);
+        }
+
+        /* --- Header Styling --- */
+        .header {
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-links a, .cart-icon {
+            margin-left: 1.5rem;
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #ef4444; /* Red badge */
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        
+        /* --- Main Content Layout --- */
+        .main-container {
+            display: grid;
+            grid-template-columns: 3fr 1fr; /* Two columns: Products and Sidebar */
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* --- Product Cards Styling --- */
+        .products-section {
+            padding: 1rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            text-align: center;
+            padding: 1rem;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover; /* Ensures images fit well */
+            margin-bottom: 0.75rem;
+            border-radius: 0.375rem;
+        }
+        
+        /* Fallback for image loading */
+        img.product-image:not([src]) {
+            background-color: #e5e7eb;
+        }
+
+        .product-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            height: 3rem; 
+        }
+
+        .price-details {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .current-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-right: 0.5rem;
+        }
+
+        .original-price {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            text-decoration: line-through;
+        }
+
+        .add-button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .add-button:hover:not(:disabled) {
+            background-color: #3b65e9;
+        }
+        
+        /* --- Cart/Sidebar Styling --- */
+        .sidebar {
+            background-color: var(--card-bg);
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            position: sticky;
+            top: 5rem;
+            height: fit-content;
+        }
+
+        .sidebar h2 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        #cart-items {
+            list-style: none;
+            margin-bottom: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 0.75rem 0;
+            border-top: 2px solid var(--primary);
+            margin-top: 0.5rem;
+        }
+
+        .checkout-button {
+            width: 100%;
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .checkout-button:hover:not(:disabled) {
+            background-color: #6aaa14;
+        }
+
+        .checkout-button:disabled {
+            background-color: #aeb5c2;
+            cursor: not-allowed;
+        }
+        
+        /* --- Checkout/Payment Form Styling --- */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #e5e7eb;
+        }
+
+        .place-order-button {
+            background-color: var(--primary);
+        }
+
+        .place-order-button:hover:not(:disabled) {
+            background-color: #3b65e9;
+        }
+        
+        /* --- Responsive adjustments --- */
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+
+            .sidebar {
+                position: static;
+                margin-top: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo"><a href="#">QuickCart</a></div>
+        <nav class="nav-links">
+            <a href="#">Categories</a>
+            <a href="#">Offers</a>
+            <span class="cart-icon" onclick="toggleCart()">🛒 <span id="cart-count" class="cart-count">0</span></span>
+            <a href="#">👤 Login/Signup</a>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        
+        <section class="products-section">
+            <h1 style="color: var(--primary);">Delivered in 10 Minutes! 🚀</h1>
+            <p style="margin-bottom: 1.5rem; color: #6b7280;">Freshness guaranteed. *Flat 50% OFF* on first order.</p>
+
+            <h2 style="margin-bottom: 1rem;">Daily Essentials & Top Picks</h2>
+            <div id="products-grid" class="products-grid">
+                </div>
+        </section>
+        
+        <aside class="sidebar">
+            <div id="cart-view">
+                <h2>🛒 My Cart</h2>
+                <ul id="cart-items">
+                    <li style="color: #6b7280;">Your cart is empty.</li>
+                </ul>
+
+                <div class="cart-total">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">₹0</span>
+                </div>
+                
+                <p style="font-size: 0.8rem; text-align: center; color: var(--secondary);">Free delivery over ₹500</p>
+
+                <button class="checkout-button" id="proceed-btn" onclick="proceedToCheckout()" disabled>
+                    Proceed to Checkout
+                </button>
+            </div>
+
+            <div id="checkout-view" style="display: none;">
+                <form id="checkout-form" onsubmit="event.preventDefault(); placeOrder(this);">
+                    <h2 class="form-section-title">1. Delivery Address</h2>
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Delivery Address</label>
+                        <input type="text" id="address" name="address" required placeholder="123 QuickMart Lane">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="9876543210">
+                    </div>
+
+                    <h2 class="form-section-title">2. Payment Details</h2>
+                    <div class="form-group">
+                        <label for="payment-method">Select Method</label>
+                        <select id="payment-method" name="payment-method" required>
+                            <option value="" disabled selected>Choose a method</option>
+                            <option value="card">Credit/Debit Card (Simulated)</option>
+                            <option value="upi">UPI/Net Banking (Simulated)</option>
+                            <option value="cod">Cash on Delivery (COD)</option>
+                        </select>
+                    </div>
+
+                    <div id="card-details" style="display: none; border: 1px dashed #ccc; padding: 1rem; border-radius: 5px; margin-bottom: 1rem;">
+                        <h4 style="margin-bottom: 0.5rem;">Card Details (Simulated)</h4>
+                        <div class="form-group">
+                            <label for="card-num">Card Number</label>
+                            <input type="text" id="card-num" placeholder="XXXX XXXX XXXX XXXX" maxlength="16">
+                        </div>
+                        <div class="form-group" style="display: flex; gap: 10px;">
+                            <div style="flex: 2;">
+                                <label for="expiry">Expiry</label>
+                                <input type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div style="flex: 1;">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" placeholder="XXX" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cart-total">
+                        <span>Total Payable:</span>
+                        <span id="order-total">₹0</span>
+                    </div>
+
+                    <button type="submit" class="checkout-button place-order-button">
+                        Place Order (Total: <span id="place-order-total">₹0</span>)
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+    </main>
+
+    <script>
+        // --- 1. Product Data (Expanded List) ---
+        const products = [
+            { id: 1, name: "Premium Basmati Rice (5kg)", price: 699, originalPrice: 999, tag: "30% OFF", brand: "Daawat/India Gate", imageUrl: "https://placehold.co/200x150/14b8a6/ffffff?text=Basmati+Rice" },
+            { id: 2, name: "Full Cream Milk (1 Liter)", price: 68, originalPrice: 68, tag: "", brand: "Amul/Nandini", imageUrl: "https://placehold.co/200x150/60a5fa/ffffff?text=Milk+1L" },
+            { id: 3, name: "Large White Eggs (Dozen)", price: 90, originalPrice: 90, tag: "BOGO", brand: "Farm Fresh", imageUrl: "https://placehold.co/200x150/fbbf24/000000?text=Eggs+Dozen" },
+            { id: 4, name: "Fresh Potatoes (1kg Bag)", price: 42, originalPrice: 50, tag: "15% OFF", brand: "New Crop", imageUrl: "https://placehold.co/200x150/84cc16/ffffff?text=Potatoes" },
+            { id: 5, name: "Cola Soft Drink (2 Liters)", price: 110, originalPrice: 110, tag: "", brand: "Pepsi/Coke", imageUrl: "https://placehold.co/200x150/ef4444/ffffff?text=Cola+2L" },
+            { id: 6, name: "Anti-dandruff Shampoo (370ml)", price: 250, originalPrice: 265, tag: "5% OFF", brand: "Himalaya/Sunsilk", imageUrl: "https://placehold.co/200x150/22c55e/ffffff?text=Shampoo" },
+            { id: 7, name: "Whole Wheat Bread (400g)", price: 45, originalPrice: 45, tag: "", brand: "Britannia/Modern", imageUrl: "https://placehold.co/200x150/3b82f6/ffffff?text=Bread" },
+            { id: 8, name: "Robusta Bananas (1kg)", price: 50, originalPrice: 50, tag: "Best Seller", brand: "Fresh Produce", imageUrl: "https://placehold.co/200x150/84cc16/ffffff?text=Bananas" },
+            { id: 9, name: "Black Tea Powder (500g)", price: 160, originalPrice: 200, tag: "20% OFF", brand: "Tata/Brooke Bond", imageUrl: "https://placehold.co/200x150/991b1f/ffffff?text=Tea+500g" },
+            { id: 10, name: "Dishwashing Liquid (500ml)", price: 85, originalPrice: 85, tag: "", brand: "Vim/Pril", imageUrl: "https://placehold.co/200x150/6366f1/ffffff?text=Dishwash" },
+            { id: 11, name: "Salted Potato Chips (Large)", price: 75, originalPrice: 100, tag: "25% OFF", brand: "Lays/Bingo", imageUrl: "https://placehold.co/200x150/f97316/ffffff?text=Chips+Pack" },
+            { id: 12, name: "Frozen Green Peas (500g)", price: 70, originalPrice: 70, tag: "", brand: "Mother Dairy", imageUrl: "https://placehold.co/200x150/eab308/ffffff?text=Frozen+Peas" },
+            { id: 13, name: "Pasta Penne Rigate (500g)", price: 99, originalPrice: 120, tag: "17% OFF", brand: "Agnesi/Barilla", imageUrl: "https://placehold.co/200x150/fca311/ffffff?text=Penne+Pasta" },
+            { id: 14, name: "Olive Oil Extra Virgin (1L)", price: 850, originalPrice: 950, tag: "10% OFF", brand: "Borges/Figaro", imageUrl: "https://placehold.co/200x150/00b894/ffffff?text=Olive+Oil" },
+            { id: 15, name: "Detergent Powder (2kg)", price: 320, originalPrice: 320, tag: "", brand: "Ariel/Tide", imageUrl: "https://placehold.co/200x150/a29bfe/ffffff?text=Detergent" },
+            { id: 16, name: "Instant Noodles (Pack of 6)", price: 96, originalPrice: 96, tag: "", brand: "Maggi/Yippee", imageUrl: "https://placehold.co/200x150/ff7675/ffffff?text=Noodles" },
+            { id: 17, name: "Baby Diapers (Medium, 50pc)", price: 650, originalPrice: 700, tag: "Hot Deal", brand: "Pampers/Huggies", imageUrl: "https://placehold.co/200x150/fdcb6e/000000?text=Diapers" },
+            { id: 18, name: "Gourmet Coffee Beans (250g)", price: 450, originalPrice: 450, tag: "Premium", brand: "Davidoff/Lavazza", imageUrl: "https://placehold.co/200x150/2d3436/ffffff?text=Coffee+Beans" },
+            // --- NEW VEGETABLES, FRUITS, and DAIRY ITEMS ADDED BELOW ---
+            { id: 19, name: "Fresh Onions (1kg)", price: 35, originalPrice: 45, tag: "Seasonal", brand: "Local Farm", imageUrl: "https://placehold.co/200x150/ffb8a2/000000?text=Onions" },
+            { id: 20, name: "Tomatoes (1kg)", price: 48, originalPrice: 60, tag: "20% OFF", brand: "Field Fresh", imageUrl: "https://placehold.co/200x150/d63031/ffffff?text=Tomatoes" },
+            { id: 21, name: "Green Apples (4 pc)", price: 180, originalPrice: 200, tag: "New Arrival", brand: "Kashmir/Imported", imageUrl: "https://placehold.co/200x150/00b894/ffffff?text=Green+Apples" },
+            { id: 22, name: "Greek Yogurt (200g)", price: 120, originalPrice: 120, tag: "", brand: "Epigamia/Amul", imageUrl: "https://placehold.co/200x150/ffeaa7/000000?text=Greek+Yogurt" },
+            { id: 23, name: "Salted Butter Block (100g)", price: 55, originalPrice: 60, tag: "8% OFF", brand: "Amul/Britannia", imageUrl: "https://placehold.co/200x150/fdcb6e/000000?text=Butter" },
+            { id: 24, name: "Carrots (500g)", price: 28, originalPrice: 35, tag: "", brand: "Local Farm", imageUrl: "https://placehold.co/200x150/e17055/ffffff?text=Carrots" },
+        ];
+
+        // --- 2. State & DOM Elements ---
+        let cart = [];
+        const productGrid = document.getElementById('products-grid');
+        const cartItemsList = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const proceedButton = document.getElementById('proceed-btn');
+        const cartView = document.getElementById('cart-view');
+        const checkoutView = document.getElementById('checkout-view');
+        const paymentMethodSelect = document.getElementById('payment-method');
+        const cardDetailsDiv = document.getElementById('card-details');
+        
+        // Load cart from localStorage to persist items across refreshes
+        if (localStorage.getItem('quickcart')) {
+            cart = JSON.parse(localStorage.getItem('quickcart'));
+        }
+
+        // --- 3. Rendering Functions ---
+
+        // Renders all product cards on the main page
+        function renderProducts() {
+            productGrid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    ${product.tag ? <div style="position: absolute; top: 10px; left: 10px; background-color: #ef4444; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem;">${product.tag}</div> : ''}
+                    <img src="${product.imageUrl}" alt="${product.name}" class="product-image">
+                    <h3>${product.name}</h3>
+                    <p style="font-size: 0.8rem; color: #9ca3af; margin-bottom: 0.5rem;">${product.brand}</p>
+                    <div class="price-details">
+                        <span class="current-price">₹${product.price}</span>
+                        ${product.originalPrice > product.price ? <span class="original-price">₹${product.originalPrice}</span> : ''}
+                    </div>
+                    <button class="add-button" onclick="addToCart(${product.id})">Add +</button>
+                </div>
+            `).join('');
+            renderCart(); // Initial cart render
+        }
+
+        // Renders the cart summary in the sidebar
+        function renderCart() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            cartCount.textContent = totalItems;
+            cartSubtotal.textContent = ₹${subtotal};
+            proceedButton.disabled = totalItems === 0;
+
+            if (totalItems === 0) {
+                cartItemsList.innerHTML = '<li style="color: #6b7280;">Your cart is empty.</li>';
+            } else {
+                cartItemsList.innerHTML = cart.map(item => `
+                    <li class="cart-item">
+                        <span>${item.name.substring(0, 25)}... (x${item.quantity})</span>
+                        <span>₹${item.price * item.quantity}</span>
+                    </li>
+                `).join('');
+            }
+
+            // Update checkout view totals if visible
+            document.getElementById('order-total').textContent = ₹${subtotal};
+            document.getElementById('place-order-total').textContent = ₹${subtotal};
+            
+            localStorage.setItem('quickcart', JSON.stringify(cart));
+        }
+
+        // --- 4. Cart Logic ---
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            renderCart();
+        }
+
+        // --- 5. Checkout Flow ---
+
+        function proceedToCheckout() {
+            if (cart.length === 0) return;
+            // Switch view from Cart Summary to Checkout Form
+            cartView.style.display = 'none';
+            checkoutView.style.display = 'block';
+            
+            // Scroll to the top of the sidebar for better visibility on mobile
+            document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+            
+            renderCart(); 
+        }
+
+        // Listen for changes in the payment method dropdown
+        paymentMethodSelect.addEventListener('change', (event) => {
+            if (event.target.value === 'card') {
+                cardDetailsDiv.style.display = 'block';
+                // Make card fields required for simulation
+                document.getElementById('card-num').setAttribute('required', 'required');
+                document.getElementById('expiry').setAttribute('required', 'required');
+                document.getElementById('cvv').setAttribute('required', 'required');
+            } else {
+                cardDetailsDiv.style.display = 'none';
+                // Remove required attribute for other methods
+                document.getElementById('card-num').removeAttribute('required');
+                document.getElementById('expiry').removeAttribute('required');
+                document.getElementById('cvv').removeAttribute('required');
+            }
+        });
+
+        function placeOrder(form) {
+            // --- SIMULATED ORDER PLACEMENT/PAYMENT ---
+            
+            // 1. Validate Form Data
+            const name = form.name.value;
+            const address = form.address.value;
+            const orderTotal = document.getElementById('order-total').textContent;
+            const paymentMethod = form['payment-method'].value;
+
+            if (paymentMethod === 'card' && (!form['card-num'].value || !form['expiry'].value || !form['cvv'].value)) {
+                alert("Please fill in all simulated card details.");
+                return;
+            }
+            
+            // 2. Process Order
+            const orderId = Math.floor(Math.random() * 100000) + 10000;
+            
+            // 3. Clear Cart (Simulates successful transaction and inventory update)
+            cart = [];
+            localStorage.removeItem('quickcart');
+            renderCart(); 
+            
+            // 4. Display Confirmation
+            checkoutView.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <h2 style="color: var(--secondary); margin-bottom: 1rem;">✅ Order Placed Successfully!</h2>
+                    <p style="margin-bottom: 0.5rem;">Thank you, <strong>${name}</strong>!</p>
+                    <p>Your Order ID is: <strong>#${orderId}</strong></p>
+                    <p>Total Paid: <strong>${orderTotal}</strong></p>
+                    <p style="margin-top: 1rem; font-style: italic;">
+                        Payment Method: ${paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment (Simulated)'}
+                    </p>
+                    <p style="margin-top: 1.5rem;"><a href="#" onclick="window.location.reload();" style="color: var(--primary); text-decoration: none;">Start a new order</a></p>
+                </div>
+            `;
+        }
+
+        // --- 6. Initialization ---
+        document.addEventListener('DOMContentLoaded', renderProducts);
+        
+        // Helper function for mobile view
+        function toggleCart() {
+            if (window.innerWidth < 900) {
+                document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+
+</body>
+</html>
